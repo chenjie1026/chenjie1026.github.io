@@ -27,6 +27,8 @@
 - 国家奖学金, 本科@2020 博士@2024&2025.
 
 #### 学术任职
+- 《Processes》Guest Editor.
+
 - 《Power and Energy Future》青年编委.
 
 - 2027 International Conference on Intelligent Science and Energy, 技术程序委员会委员.
