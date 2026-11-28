@@ -31,8 +31,10 @@
 
 - 《Power and Energy Future》青年编委.
 
-- 2027 International Conference on Intelligent Science and Energy, 技术程序委员会委员.
+- 2027.3.26-28  2027 International Conference on Intelligent Science and Energy, 技术程序委员会委员.
 
-- 2026空天前沿大会组织委员会委员.
+- 2027.3.26-28 2027 The International Conference on Smart Power, 分论坛主席.
 
-- 第三届空间信息技术大会分会场组织委员会委员.
+- 2026.4.10—13 2026空天前沿大会组织委员会委员.
+
+- 2026.6.5—7 第三届空间信息技术大会分会场组织委员会委员.
