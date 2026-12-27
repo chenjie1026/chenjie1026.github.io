@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { frame, period, position, presets, route } from './orbit.js'
-import * as view from './view.js'
+import { frame, period, position, presets } from './orbit.js'
+import * as view from './view.js?v=2'
+import { methods, name, archive } from './panels.js'
+import { instant, descriptions, scenario } from './network.js'
+import { lab } from './lab.js'
 
 const $ = (id) => document.getElementById(id)
 const put = (id, value) => {
@@ -8,6 +11,8 @@ const put = (id, value) => {
   if (e.textContent !== String(value)) e.textContent = value
 }
 const icons = {
+  lab: 'M4 4V20H21M9 16V11M14 16V5M19 16V8',
+  book: 'M5 3H19V21H5ZM9 7H15M9 11H16M9 15H13',
   globe: 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2Z',
   table: 'M3 4H21V20H3ZM3 9H21M3 14H21M9 4V20',
   info: 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V16M12 7V7.3',
@@ -35,6 +40,9 @@ document
   .querySelectorAll('[data-i]')
   .forEach((e) => e.insertAdjacentHTML('afterbegin', svg(e.dataset.i)))
 
+let pane = 'orbit',
+  replay = null,
+  incoming = null
 let config,
   cycle,
   now = 0,
@@ -61,7 +69,8 @@ const layers = () => ({
   names: $('names').checked,
 })
 function redraw() {
-  if (!table && scene) view.draw(config, now, scene, selected, best.path, layers())
+  if (pane === 'orbit' && scene && best)
+    view.draw(config, now, scene, selected, best.path, layers(), replay?.base.path)
 }
 function schedule() {
   if (renderPending) return
@@ -73,17 +82,28 @@ function schedule() {
 }
 function updateScene() {
   scene = frame(config, now)
-  best = route(scene, selected, +$('target').value)
+  const id = $('algorithm').value
+  if (replay) {
+    scene.links = replay.active
+    best = { ...replay.focus, ms: replay.focus.propagation }
+  } else best = instant(id, +$('preset').value, now, scene, selected, +$('target').value)
+  $('legendRef').hidden = !(
+    replay &&
+    id !== '00' &&
+    replay.base.path.length &&
+    replay.base.path.join() !== best.path.join()
+  )
+  put('legendRoute', id === '00' ? '最短路径' : '所选路径')
   const s = scene.sats[selected]
   put('edgeCount', scene.links.length)
   put('elapsed', clock(now))
-  $('time').value = now
-  $('time').style.setProperty('--pos', (100 * now) / cycle + '%')
+  $('time').value = now % cycle
+  $('time').style.setProperty('--pos', (100 * (now % cycle)) / cycle + '%')
   $('time').setAttribute('aria-valuetext', clock(now))
   put('current', s.id)
   put('lat', latText(s))
   put('lon', lonText(s))
-  const x = 3 + (294 * now) / cycle,
+  const x = 3 + (294 * (now % cycle)) / cycle,
     y = 39 - (32 * s.lat) / config.inclination
   $('guide').setAttribute('d', 'M' + x + ' 3V75')
   $('cursor').setAttribute('cx', x)
@@ -119,6 +139,7 @@ function chart() {
   $('under').setAttribute('d', path + 'V77H3Z')
 }
 function select(i) {
+  leaveReplay()
   if (i === +$('target').value) $('target').value = String(selected)
   selected = i
   for (const opt of $('target').options) opt.disabled = +opt.value === selected
@@ -127,6 +148,7 @@ function select(i) {
   if (table) updateTable()
 }
 function setConfig(i) {
+  leaveReplay()
   config = presets[i]
   now = 0
   cycle = period(config)
@@ -206,12 +228,13 @@ function mode(v) {
   view.setFlat(v)
 }
 function locate() {
-  showList(false)
+  if (pane !== 'orbit') go('orbit')
   mode(false)
   view.focus(scene.sats[selected])
   if ($('sky').getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 function play() {
+  leaveReplay()
   playing = !playing
   $('play').title = playing ? '暂停' : '播放'
   $('play').setAttribute('aria-label', $('play').title)
@@ -222,15 +245,39 @@ function layerMenu(visible) {
   $('layerMenu').hidden = !visible
   $('layers').setAttribute('aria-expanded', visible)
 }
+methods.forEach((s) =>
+  $('algorithm').add(
+    new Option(s.number === '00' ? 'Dijkstra · 最短距离' : s.number + ' · ' + s.title, s.number),
+  ),
+)
+$('algorithm').value = '00'
+$('algorithm').onchange = () => {
+  leaveReplay()
+  updateScene()
+}
+$('policyBtn').onclick = () => {
+  const id = $('algorithm').value
+  put('policyName', name(id) + ' · 网页策略')
+  put('policyContent', descriptions[id])
+  $('relatedStudy').hidden = id === '00'
+  $('relatedStudy').href = '#results/' + id
+  $('policyInfo').showModal()
+}
+$('policyClose').onclick = $('relatedStudy').onclick = () => $('policyInfo').close()
 presets.forEach((c, i) => $('preset').add(new Option(c.name, i)))
 $('preset').onchange = (e) => setConfig(+e.target.value)
-$('target').onchange = updateScene
+$('target').onchange = () => {
+  leaveReplay()
+  updateScene()
+}
 $('play').onclick = play
 $('rewind').onclick = () => {
+  leaveReplay()
   now = 0
   updateScene()
 }
 $('time').oninput = (e) => {
+  leaveReplay()
   now = Number(e.target.value)
   lastTime = performance.now()
   updateScene()
@@ -252,8 +299,93 @@ $('help').onclick = (e) => {
   if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
     e.target.close()
 }
-$('mainView').onclick = () => showList(false)
-$('listView').onclick = () => showList(true)
+function leaveReplay() {
+  if (!replay) return
+  replay = null
+  now = now % cycle
+  $('previewState').hidden = true
+  $('legendRef').hidden = true
+  put('toLab', '加入对比 →')
+  $('quickLab').innerHTML = svg('lab') + '对比算法'
+  put('pathUnit', '即时 · 传播时延')
+}
+function openReplay(p, index, row, base) {
+  if (playing) play()
+  leaveReplay()
+  $('preset').value = p.preset
+  $('algorithm').value = row.id
+  setConfig(p.preset)
+  selected = p.src
+  $('target').value = p.dst
+  for (const opt of $('target').options) opt.disabled = +opt.value === selected
+  const net = scenario(p, index)
+  now = net.t
+  replay = { active: net.active, focus: row.series[index].focus, base: base.series[index].focus }
+  $('previewState').hidden = false
+  const f = replay.focus
+  put('pathUnit', '回放 · 传播时延')
+  put(
+    'previewState',
+    '实验回放 · T + ' +
+      (net.t - p.start).toFixed(0) +
+      ' s · ' +
+      fmt(f.amount, 1) +
+      ' Mbps' +
+      (f.delay == null ? ' · 未交付' : ' · 含排队 ' + fmt(f.delay) + ' ms') +
+      '。播放或更改选路将退出回放。',
+  )
+  put('toLab', '返回对比 →')
+  $('quickLab').innerHTML = svg('lab') + '返回对比'
+  chart()
+  updateScene()
+  mode(true)
+  go('orbit')
+}
+function go(page) {
+  if (location.hash !== '#' + page) history.pushState(null, '', '#' + page)
+  navigate()
+}
+function navigate() {
+  const [part, id] = location.hash.slice(1).split('/')
+  pane = ['lab', 'results', 'list'].includes(part) ? part : 'orbit'
+  const orbit = pane === 'orbit' || pane === 'list'
+  $('orbital').hidden = !orbit
+  $('lab').hidden = pane !== 'lab'
+  $('results').hidden = pane !== 'results'
+  for (const [btn, part] of [
+    ['main', 'orbit'],
+    ['list', 'list'],
+    ['lab', 'lab'],
+    ['results', 'results'],
+  ])
+    pressed(btn + 'View', pane === part)
+  if (orbit) showList(pane === 'list')
+  if (pane === 'lab') {
+    lab(openReplay, incoming ?? (id === 'all' ? { all: true } : null))
+    incoming = null
+  }
+  if (pane === 'results')
+    archive(id, (method) => {
+      incoming = { id: method }
+      go('lab')
+    })
+  lastTime = performance.now()
+  window.scrollTo(0, 0)
+}
+$('quickLab').onclick = $('toLab').onclick = () => {
+  if (!replay)
+    incoming = {
+      id: $('algorithm').value,
+      p: { start: +now.toFixed(3), preset: +$('preset').value, src: selected, dst: +$('target').value },
+    }
+  go('lab')
+}
+$('mainView').onclick = () => go('orbit')
+$('listView').onclick = () => go('list')
+$('labView').onclick = () => go('lab')
+$('resultsView').onclick = () => go('results/' + ($('projectPick')?.value || '13'))
+window.addEventListener('hashchange', navigate)
+
 $('filter').oninput = updateTable
 body.onclick = (e) => {
   const b = e.target.closest('button')
@@ -274,7 +406,13 @@ document.addEventListener('click', (e) => {
 })
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') layerMenu(false)
-  if (e.code === 'Space' && !$('help').open && !e.target.closest('button,select,input,a')) {
+  if (
+    (pane === 'orbit' || pane === 'list') &&
+    !document.querySelector('dialog[open]') &&
+    e.code === 'Space' &&
+    !$('help').open &&
+    !e.target.closest('button,select,input,a')
+  ) {
     e.preventDefault()
     if (!e.repeat) play()
   }
@@ -284,7 +422,7 @@ document.addEventListener('visibilitychange', () => {
 })
 function tick(ts) {
   const elapsed = ts - lastTime
-  if (playing && elapsed >= 50 && !document.hidden) {
+  if ((pane === 'orbit' || pane === 'list') && playing && elapsed >= 50 && !document.hidden) {
     now = (now + (Math.min(elapsed, 500) * Number($('speed').value)) / 1000) % cycle
     lastTime = ts
     updateScene()
@@ -293,5 +431,6 @@ function tick(ts) {
 }
 setConfig(0)
 view.connect(schedule, select)
+navigate()
 lastTime = performance.now()
 requestAnimationFrame(tick)

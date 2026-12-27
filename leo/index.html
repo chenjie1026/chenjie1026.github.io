@@ -6,17 +6,18 @@
     <meta name="theme-color" content="#0b111b" />
     <meta
       name="description"
-      content="在浏览器中交互查看低轨卫星星座、轨道和星间链路，使用合成数据模拟最短路径。"
+      content="在浏览器中交互查看低轨卫星星座、轨道和星间链路，切换 19 种项目策略并与最短路径对比。"
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"
     />
     <title>LEO · 卫星星座仿真</title>
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./panels.css" />
     <link rel="preload" as="image" href="./earth-blue-marble.jpg" />
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -27,13 +28,15 @@
       <nav aria-label="演示视图">
         <button id="mainView" aria-pressed="true" data-i="globe">轨道视图</button>
         <button id="listView" aria-pressed="false" data-i="table">卫星列表</button>
+        <button id="labView" aria-pressed="false" data-i="lab">路由仿真</button>
+        <button id="resultsView" aria-pressed="false" data-i="book">复现结果</button>
       </nav>
       <div class="right">
         <span class="badge"><b></b>合成演示</span
         ><button id="about" data-i="info" aria-label="模型说明"><span>模型说明</span></button>
       </div>
     </header>
-    <main>
+    <main id="orbital">
       <section class="workspace">
         <div id="sky" aria-label="星座仿真">
           <canvas id="earth" aria-hidden="true"></canvas>
@@ -54,13 +57,15 @@
               <label><input id="names" type="checkbox" />卫星编号</label>
             </div>
           </div>
+          <button id="quickLab" data-i="lab">对比算法</button>
           <div id="camera" class="group">
             <button id="plus" data-i="plus" title="放大" aria-label="放大"></button>
             <button id="minus" data-i="minus" title="缩小" aria-label="缩小"></button>
             <button id="home" data-i="reset" title="初始视角" aria-label="初始视角"></button>
           </div>
           <div class="legend">
-            <span>卫星</span><span>选中卫星</span><span id="legendRoute" hidden>最短路径</span>
+            <span>卫星</span><span>选中卫星</span><span id="legendRoute" hidden>所选路径</span
+            ><span id="legendRef" hidden>基线</span>
           </div>
           <div class="credit">NASA Blue Marble</div>
           <div id="message" role="status" hidden></div>
@@ -153,11 +158,17 @@
         <section id="routes">
           <div class="row">
             <h2 data-i="path">星间路由</h2>
-            <small>最短距离 · 传播时延</small>
+            <small id="pathUnit">即时 · 传播时延</small>
           </div>
+          <label>路由算法<select id="algorithm" aria-label="路由算法"></select></label>
           <label>目标卫星<select id="target" aria-label="目标卫星"></select></label>
           <div id="pathSummary"></div>
           <div id="pathList"></div>
+          <div id="previewState" hidden></div>
+          <div class="row policyHelp">
+            <button id="policyBtn">策略说明</button
+            ><button id="toLab" class="textLink">加入对比 →</button>
+          </div>
         </section>
         <footer>
           <span>合成数据 · 只读</span
@@ -171,6 +182,20 @@
         </footer>
       </aside>
     </main>
+    <section id="lab" class="panel" hidden aria-label="统一路由仿真"></section>
+    <section id="results" class="panel" hidden aria-label="原始复现结果"></section>
+    <dialog id="policyInfo">
+      <div class="row">
+        <h2 id="policyName"></h2>
+        <button id="policyClose" aria-label="关闭">✕</button>
+      </div>
+      <p id="policyContent"></p>
+      <p>
+        即时预览只看当前星对，采用 1.2 倍合成负载、种子 42
+        和无随机断链的网络。每帧独立选路，页面显示路径的纯传播时延。跨时隙状态和多流排队在「路由仿真」中计算。
+      </p>
+      <p><a id="relatedStudy">查看原复现实验 ↗</a></p>
+    </dialog>
     <dialog id="help">
       <div class="row">
         <h2>关于公开版</h2>
@@ -190,8 +215,8 @@
         km。沿用合成模式的固定地球近似，未计入地球自转。三维视图中的星体标记为方便选择已放大。二维地图按经纬度绘制。
       </p>
       <p>
-        两星距离小于 4,500 km 且连线无遮挡时建立链路，Dijkstra
-        算法按距离选路。时延仅含光速传播，不含排队、处理和重传。结果不能用于实星跟踪或指令控制。
+        两星距离小于 4,500 km 且连线无遮挡时建立链路，轨道视图可切换 19 种网页策略与 Dijkstra
+        基线，显示纯传播时延。点击「对比算法」沿用当前位置、星对和场景进行多流仿真。全网指标计入合成排队开销，详见「仿真口径」。复现结果页单独展示原实验的数据。所有输出仅供教学和研究。
       </p>
       <p class="source">
         地球影像来自 NASA Blue Marble。基于

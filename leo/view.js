@@ -192,7 +192,7 @@ function tag(p, text, active) {
   ctx.fillStyle = active ? '#ffc787' : '#c8f5ff'
   ctx.fillText(text, x + 8, y + 16)
 }
-export function draw(config, t, frame, selected, path, layers) {
+export function draw(config, t, frame, selected, path, layers, reference) {
   if (!w || !h || sky.hidden) return
   if (dirty) {
     backdrop()
@@ -221,6 +221,16 @@ export function draw(config, t, frame, selected, path, layers) {
     ctx.strokeStyle = '#58f4d965'
     ctx.lineWidth = 0.85
     ctx.stroke()
+  }
+  if (reference?.length && reference.join() !== path.join()) {
+    ctx.save()
+    ctx.setLineDash([7, 5])
+    ctx.strokeStyle = '#bad0ff'
+    ctx.lineWidth = 2.3
+    ctx.beginPath()
+    for (let i = 1; i < reference.length; i++) segment(pts[reference[i - 1]], pts[reference[i]])
+    ctx.stroke()
+    ctx.restore()
   }
   ctx.lineWidth = 2.4
   ctx.strokeStyle = '#ffb662'

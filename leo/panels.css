@@ -1,0 +1,978 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+header {
+  gap: clamp(14px, 3vw, 60px);
+}
+nav {
+  gap: clamp(8px, 1.5vw, 24px);
+}
+#quickLab {
+  position: absolute;
+  right: 22px;
+  top: 21px;
+  background: #112b32ee;
+  border: 1px solid #27625e;
+  color: var(--accent);
+  padding: 10px 14px;
+  box-shadow: 0 4px 16px #0002;
+  font-size: 13px;
+}
+#quickLab:hover {
+  background: #16414a;
+}
+#routes label {
+  margin: 12px 0;
+  gap: 12px;
+}
+#routes select {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  font-size: 13px;
+}
+#routes #algorithm {
+  font-family: inherit;
+}
+#routes #pathList {
+  margin: 5px 0;
+}
+#legendRef:before {
+  border-top: 2px dashed #bad0ff;
+  height: 0;
+  width: 16px;
+  border-radius: 0;
+  background: none;
+}
+#previewState {
+  color: #c6d5e6;
+  font-size: 12px;
+  margin-top: 9px;
+}
+.policyHelp button {
+  padding: 5px 0;
+  font-size: 12px;
+}
+.panel {
+  width: min(1480px, 100%);
+  margin: auto;
+  padding: 28px clamp(20px, 3vw, 54px) 48px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.panel h1 {
+  font-size: 25px;
+  letter-spacing: 0.3px;
+  line-height: 1.4;
+}
+.panel h2 {
+  font-size: 16px;
+}
+.panel h3 {
+  font-weight: 500;
+  font-size: 14px;
+}
+.panel .caption {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--dim);
+  margin-top: 7px;
+}
+.panel a,
+.textLink {
+  color: var(--accent);
+}
+.caption a {
+  margin-left: 5px;
+}
+.panel button,
+.panel select,
+.panel input {
+  font-size: 13px;
+}
+.panel button,
+.panel a {
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.panel button:disabled,
+.panel select:disabled,
+.panel input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.panel .row {
+  gap: 10px;
+}
+.panel .primary,
+.outline {
+  border-radius: 7px;
+  padding: 9px 16px;
+}
+.outline {
+  color: var(--ink);
+  border: 1px solid #33465a;
+}
+.panel .primary {
+  background: var(--accent);
+  color: #062126;
+  font-weight: 650;
+  font-size: 14px;
+}
+.panel .primary:hover {
+  background: #9af0e2;
+}
+.card {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #0d141f;
+  padding: 22px;
+  min-width: 0;
+  box-shadow: 0 4px 14px #02071122;
+}
+.labHeading {
+  margin: 0 0 23px;
+}
+.labLinks,
+.replayActions,
+.studyFoot,
+.pickSets,
+#chosen,
+#traceLegend,
+#focusRow {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.labGrid {
+  display: grid;
+  grid-template-columns: clamp(290px, 23vw, 342px) minmax(0, 1fr);
+  gap: 19px;
+  align-items: start;
+}
+#controlsLab {
+  padding: 17px 20px;
+}
+#runForm {
+  display: grid;
+  gap: 15px;
+  margin-top: 15px;
+}
+#runForm label {
+  display: grid;
+  gap: 6px;
+  color: var(--dim);
+  font-size: 12.5px;
+  min-width: 0;
+}
+#runForm .startLab {
+  display: flex;
+}
+#runForm .startLab input {
+  width: 47%;
+}
+#runForm output {
+  color: var(--accent);
+  font: 14px var(--mono);
+}
+#runForm select,
+#runForm input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #2b394c;
+  background: #131e2c;
+}
+.panel input[type='range'] {
+  width: 100%;
+  margin: 0;
+  height: 15px;
+  min-width: 0;
+}
+#runForm option {
+  font: 13px sans-serif;
+}
+.dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.algHead {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.algHead h2 {
+  font-size: 14px;
+}
+#pickedCount {
+  font: 14px var(--mono);
+  color: var(--accent);
+}
+#chosen {
+  gap: 6px;
+  max-height: 114px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#chosen span,
+#chosen button {
+  font-size: 12px;
+  background: #163033;
+  color: #9aebdf;
+  padding: 3px 9px;
+  border-radius: 5px;
+}
+#chosen button {
+  background: #192535;
+  color: #c5d6e8;
+}
+#chosen button:hover {
+  color: white;
+  background: #283b52;
+}
+#statusLab {
+  font-size: 12px;
+  color: var(--dim);
+  text-align: center;
+  margin-top: -9px;
+}
+#statusLab.error {
+  color: #ff986f;
+}
+#plots,
+#studyBody {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+#visuals {
+  min-width: 0;
+}
+#introLab {
+  padding: 10vh 24px;
+  text-align: center;
+  color: var(--dim);
+}
+.summary,
+.score,
+.replayCard,
+.aboutModel {
+  padding: 19px 23px;
+}
+.summary select,
+.replayCard select {
+  max-width: 200px;
+}
+.plotSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  padding: 19px 0 14px;
+}
+.traceArea {
+  min-width: 0;
+}
+.chartHead {
+  margin-bottom: 11px;
+}
+#labBars {
+  max-height: 246px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-right: 3px;
+}
+.meter {
+  display: grid;
+  grid-template-columns: minmax(85px, 35%) 1fr 67px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 4px;
+  gap: 8px;
+  text-align: left;
+  color: #c5d4e6;
+  white-space: normal;
+}
+.meter i {
+  display: block;
+  background: #1c2938;
+  border-radius: 3px;
+  height: 11px;
+}
+.meter b {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.meter strong {
+  font: 500 14px var(--mono);
+  text-align: right;
+  color: #d9e9f8;
+}
+.meter[aria-pressed='true'] {
+  background: #1b2a3b;
+  color: white;
+}
+.meter span {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#trace {
+  height: 134px;
+  display: flex;
+  gap: 10px;
+  margin-top: 13px;
+}
+#trace .axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
+  color: #889ab1;
+  font: 11px var(--mono);
+  width: 36px;
+  flex-shrink: 0;
+}
+#trace svg {
+  flex: 1;
+  min-width: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+#traceLegend {
+  gap: 3px 10px;
+  margin-top: 3px;
+}
+#traceLegend button {
+  font-size: 11px;
+  padding: 3px;
+  gap: 6px;
+}
+#traceLegend button[aria-pressed='true'] {
+  color: white;
+}
+#traceLegend b {
+  font: 12px var(--mono);
+  color: #c3d2e2;
+}
+#traceLegend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+#slot {
+  margin: 3px 0 0 40px;
+  width: calc(100% - 34px);
+}
+.finding {
+  padding: 10px 14px;
+  background: #10252b;
+  border-left: 2px solid #51c7b8;
+  color: #b0e6dd;
+  border-radius: 0 5px 5px 0;
+  font-size: 13px;
+}
+#focusRow {
+  padding: 17px 0 12px;
+  gap: 6px 9px;
+}
+#focusRow i {
+  font-style: normal;
+  color: #798da5;
+}
+#focusRow span {
+  background: #1a2839;
+  color: #c8dcf4;
+  padding: 7px 12px;
+  border-radius: 5px;
+  font: 13px var(--mono);
+}
+#focusRow span.end {
+  background: #322721;
+  color: #ffc689;
+}
+#replaySlider {
+  flex: 1;
+}
+#timeLabel {
+  min-width: 74px;
+  font: 13px var(--mono);
+  color: var(--dim);
+  text-align: right;
+}
+#prevStep,
+#nextStep {
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 10px;
+}
+.scoresWrap {
+  overflow: auto;
+  margin: 14px -6px 6px;
+  max-height: 420px;
+  scrollbar-width: thin;
+}
+.score table {
+  font: 13px var(--mono);
+  text-align: right;
+}
+.score th,
+.score td {
+  padding: 8px 9px;
+  text-align: right;
+}
+.score th {
+  z-index: 1;
+}
+.score tr.active {
+  background: #142a30;
+  color: var(--accent);
+}
+.score td button,
+.score th button {
+  padding: 3px 0;
+  font-size: 13px;
+  color: inherit;
+}
+.score td button {
+  font-family: inherit;
+}
+.score td:first-child,
+.score th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  background: #111b28;
+}
+.score th:first-child {
+  z-index: 2;
+}
+.score .active td:first-child {
+  background: #142a30;
+}
+.aboutModel p,
+.studyGrid p {
+  color: #b6c7db;
+  font-size: 13.5px;
+  line-height: 1.85;
+  margin-top: 9px;
+}
+#chooseDialog {
+  width: min(790px, 96vw);
+  max-width: none;
+  padding: 20px 24px;
+}
+.pickSets {
+  margin: 15px 0;
+  gap: 8px;
+}
+.pickSets button {
+  padding: 6px 10px;
+  font-size: 12px;
+  background: #192737;
+  color: #d6e8ff;
+}
+.pickSets button:hover {
+  background: #294059;
+}
+#choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  overflow: auto;
+  max-height: 47vh;
+  scrollbar-width: thin;
+}
+#choices label {
+  padding: 10px 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #101925;
+  border: 1px solid #253447;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#choices label:has(:checked) {
+  background: #112a2d;
+  border-color: #33887f;
+}
+#choices input {
+  flex: none;
+}
+#choices small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.pickFoot {
+  margin-top: 15px;
+}
+#results {
+  display: grid;
+  grid-template-columns: clamp(248px, 21vw, 304px) minmax(0, 1fr);
+  gap: 25px;
+  align-items: start;
+}
+.projectIndex {
+  height: calc(100dvh - 118px);
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  padding: 17px 12px;
+  position: sticky;
+  top: 18px;
+}
+.projectIndex .row {
+  padding: 1px 8px 16px;
+}
+#projectFilter {
+  margin: 0 3px 13px;
+  padding: 8px 12px;
+}
+#projectLinks {
+  overflow: auto;
+  position: relative;
+  scrollbar-width: thin;
+}
+#projectLinks a {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 9px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  color: #dce6f4;
+}
+#projectLinks a[aria-current='page'] {
+  background: #132f34;
+  color: var(--accent);
+}
+#projectLinks b {
+  font: 12px var(--mono);
+  color: #7c9ab7;
+  margin-top: 4px;
+}
+#projectLinks small {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+#projectPick {
+  display: none;
+}
+.titleRow h1 {
+  margin-top: 2px;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+}
+.studyChart {
+  padding: 24px 26px;
+}
+.studyChart .chartHead {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 19px;
+}
+.studyChart .meter {
+  grid-template-columns: minmax(100px, 22%) 1fr 85px;
+  gap: 16px;
+}
+.studyChart .meter i {
+  height: 16px;
+}
+.studyChart .meter strong {
+  font-size: 15px;
+}
+.studyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+.studyGrid h3 {
+  margin-top: 14px;
+  color: var(--accent);
+}
+#chartContext {
+  margin-top: 14px;
+}
+.studyFoot {
+  font-size: 13px;
+  gap: 12px 25px;
+}
+.studyFoot a {
+  padding: 3px 0;
+}
+.archiveNote {
+  margin-top: -7px !important;
+}
+#policyInfo a {
+  color: var(--accent);
+}
+@media (max-width: 1180px) {
+  .identity span {
+    display: none;
+  }
+  .panel {
+    padding-inline: 20px;
+  }
+  .plotSplit {
+    gap: 14px;
+  }
+  .summary,
+  .score,
+  .replayCard,
+  .aboutModel {
+    padding: 16px;
+  }
+  .meter {
+    grid-template-columns: 35% 1fr 54px;
+    gap: 6px;
+  }
+}
+@media (max-width: 1030px) {
+  .plotSplit,
+  .studyGrid {
+    grid-template-columns: 1fr;
+  }
+  .plotSplit {
+    gap: 22px;
+  }
+  .labGrid {
+    gap: 13px;
+  }
+  .panel .row {
+    flex-wrap: wrap;
+  }
+  #results {
+    gap: 15px;
+  }
+  .studyChart {
+    padding: 18px;
+  }
+  #trace {
+    height: 145px;
+  }
+  .labLinks {
+    gap: 6px;
+  }
+}
+@media (max-width: 880px) {
+  .identity strong {
+    font-size: 19px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .badge {
+    display: none;
+  }
+  .panel {
+    padding: 16px 13px 32px;
+  }
+  #results {
+    display: block;
+  }
+  .projectIndex {
+    display: none;
+  }
+  #projectPick {
+    display: block;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .studyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .labGrid {
+    grid-template-columns: 265px minmax(0, 1fr);
+  }
+  #controlsLab {
+    padding: 14px;
+  }
+  #runForm select {
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  #choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 740px) {
+  .labGrid,
+  .studyGrid {
+    grid-template-columns: 1fr;
+  }
+  #controlsLab {
+    padding: 15px 17px;
+  }
+  #runForm {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 18px;
+  }
+  #runForm .dual {
+    grid-column: 1/-1;
+    grid-template-columns: 1fr 1fr;
+  }
+  #runForm > label:first-child,
+  #runForm .startLab,
+  #runForm .algHead,
+  #chosen,
+  #runBtn,
+  #statusLab {
+    grid-column: 1/-1;
+  }
+  #runForm .dual:nth-of-type(2) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #runForm select {
+    padding: 8px 5px;
+  }
+  .labHeading {
+    margin-bottom: 12px;
+  }
+  .panel h1 {
+    font-size: 21px;
+  }
+  .labLinks button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .panel .caption {
+    font-size: 12.5px;
+  }
+  .labHeading p {
+    max-width: 90vw;
+  }
+  #studyBody,
+  #plots {
+    gap: 12px;
+  }
+  .projectPage .meter {
+    grid-template-columns: minmax(90px, 28%) 1fr 56px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .projectPage .meter i {
+    height: 12px;
+  }
+  .projectPage .meter strong {
+    font-size: 13px;
+  }
+  .titleRow .primary {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  header {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    gap: 0;
+    justify-content: space-between;
+    padding: 8px 15px 0;
+  }
+  .identity span {
+    display: block;
+    font-size: 14px;
+    padding-left: 11px;
+    margin-left: 2px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    height: 45px;
+    justify-content: space-between;
+    gap: 0;
+  }
+  nav button {
+    padding: 0 4px;
+  }
+  .right {
+    margin: 0;
+  }
+  .badge {
+    display: flex;
+  }
+  #quickLab {
+    right: 12px;
+    top: 12px;
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  .legend #legendRef:not([hidden]) {
+    font-size: 0;
+  }
+  #legendRef:before {
+    vertical-align: 4px;
+  }
+  .workspace {
+    max-height: 72dvh;
+  }
+  #chooseDialog {
+    padding: 15px;
+  }
+}
+@media (max-width: 480px) {
+  nav .icon,
+  .badge {
+    display: none;
+  }
+  .panel {
+    padding-inline: 10px;
+  }
+  #runForm {
+    gap: 12px 10px;
+  }
+  #runForm .dual {
+    gap: 7px;
+  }
+  #runForm .dual:nth-of-type(2) {
+    grid-template-columns: 1fr 1fr;
+  }
+  #choices {
+    gap: 5px;
+  }
+  #choices label {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .replayActions {
+    gap: 2px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .replayActions select {
+    min-width: 0;
+    flex: 1;
+    max-width: 57%;
+  }
+  .studyChart .row:first-child select {
+    width: 100%;
+  }
+  .panel .chartHead h3 {
+    font-size: 13px;
+  }
+  .panel #metric {
+    max-width: 49%;
+  }
+  .studyChart .chartHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .studyChart #exportChart {
+    padding: 4px;
+  }
+  #runForm label {
+    overflow: hidden;
+  }
+  .studyFoot {
+    gap: 8px 15px;
+  }
+  #focusRow span {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  #focusRow {
+    gap: 5px;
+  }
+  #timeLabel {
+    min-width: 60px;
+  }
+}
+@media (max-width: 390px) {
+  #mapTools {
+    gap: 4px;
+  }
+  #mapTools button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  #quickLab {
+    padding-inline: 7px;
+  }
+  #quickLab svg {
+    display: none;
+  }
+  #runForm .dual:nth-of-type(2) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#runForm .startLab {
+  flex-wrap: nowrap;
+  gap: 15px;
+}
+#runForm .startLab input[type='number'] {
+  width: 48%;
+}
+#labBars {
+  position: relative;
+}
+.algHead button {
+  font-size: 12px;
+  padding: 6px;
+}
+.algHead button + button {
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  margin-left: 3px;
+}
+#chosen {
+  min-width: 0;
+}
+#visuals {
+  scroll-margin-top: 10px;
+}
+#traceLegend button {
+  white-space: normal;
+}
+#controlsLab .algHead {
+  gap: 5px;
+}
+@media (max-width: 960px) and (min-width: 741px) {
+  #controlsLab .algHead button {
+    padding-inline: 3px;
+  }
+  #controlsLab .algHead h2 {
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+
+.panel .score th button {
+  font-size: 12px;
+}
+.score td,
+.score th {
+  padding: 8px 7px;
+}
+.score td:first-child {
+  white-space: normal;
+  min-width: 108px;
+  max-width: 150px;
+}
+.score td:first-child button {
+  text-align: left;
+  white-space: normal;
+  line-height: 1.3;
+}
+#scoreBody tr td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+#labBars,
+#chosen,
+.scoresWrap,
+#choices,
+#projectLinks {
+  scrollbar-color: #3b5268 #0d141f;
+}
