@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b111b" />
+    <meta
+      name="description"
+      content="在浏览器中交互查看低轨卫星星座、轨道和星间链路，使用合成数据模拟最短路径。"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>LEO · 卫星星座仿真</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="preload" as="image" href="./earth-blue-marble.jpg" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="identity">
+        <img src="./mark.svg" width="37" height="37" alt="" /><strong>LEO</strong
+        ><span>卫星星座仿真</span>
+      </div>
+      <nav aria-label="演示视图">
+        <button id="mainView" aria-pressed="true" data-i="globe">轨道视图</button>
+        <button id="listView" aria-pressed="false" data-i="table">卫星列表</button>
+      </nav>
+      <div class="right">
+        <span class="badge"><b></b>合成演示</span
+        ><button id="about" data-i="info" aria-label="模型说明"><span>模型说明</span></button>
+      </div>
+    </header>
+    <main>
+      <section class="workspace">
+        <div id="sky" aria-label="星座仿真">
+          <canvas id="earth" aria-hidden="true"></canvas>
+          <canvas
+            id="overlay"
+            tabindex="0"
+            aria-label="拖动旋转，滚轮缩放，选择卫星查看详情。方向键可调整视角。"
+          ></canvas>
+          <div id="mapTools">
+            <div class="group">
+              <button id="sphere" aria-pressed="true">3D 地球</button
+              ><button id="flat" aria-pressed="false">2D 地图</button>
+            </div>
+            <button id="layers" data-i="layers" aria-expanded="false">图层</button>
+            <div id="layerMenu" hidden>
+              <label><input id="tracks" type="checkbox" checked />轨道线</label>
+              <label><input id="links" type="checkbox" />星间链路</label>
+              <label><input id="names" type="checkbox" />卫星编号</label>
+            </div>
+          </div>
+          <div id="camera" class="group">
+            <button id="plus" data-i="plus" title="放大" aria-label="放大"></button>
+            <button id="minus" data-i="minus" title="缩小" aria-label="缩小"></button>
+            <button id="home" data-i="reset" title="初始视角" aria-label="初始视角"></button>
+          </div>
+          <div class="legend">
+            <span>卫星</span><span>选中卫星</span><span id="legendRoute" hidden>最短路径</span>
+          </div>
+          <div class="credit">NASA Blue Marble</div>
+          <div id="message" role="status" hidden></div>
+        </div>
+        <div id="catalog" hidden>
+          <div class="row">
+            <h1>卫星列表 <small id="total"></small></h1>
+            <input type="search" id="filter" placeholder="搜索卫星编号" aria-label="搜索卫星编号" />
+          </div>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>卫星编号</th>
+                  <th>轨道面</th>
+                  <th>纬度</th>
+                  <th>经度</th>
+                  <th>高度</th>
+                  <th>直连卫星</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="noResults" hidden>没有匹配的卫星</p>
+        </div>
+        <div id="playback">
+          <div class="transport">
+            <button id="play" aria-label="暂停" title="暂停" data-i="pause"></button>
+            <button id="rewind" aria-label="回到起点" title="回到起点" data-i="restart"></button>
+            <select id="speed" aria-label="仿真速度">
+              <option value="1">1×</option>
+              <option value="15" selected>15×</option>
+              <option value="60">60×</option>
+              <option value="180">180×</option>
+            </select>
+          </div>
+          <div class="clock"><span>仿真时间</span><time id="elapsed">00:00:00</time></div>
+          <div class="slider">
+            <input type="range" min="0" max="6000" value="0" id="time" aria-label="在轨道周期内定位" />
+            <div id="ticks"></div>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <section id="config">
+          <div class="row">
+            <h2 data-i="constellation">星座配置</h2>
+            <select id="preset" aria-label="选择星座配置"></select>
+          </div>
+          <div class="metrics">
+            <div>卫星总数<strong id="count"></strong></div>
+            <div>轨道面<strong id="planes"></strong></div>
+            <div>星间链路<strong id="edgeCount"></strong></div>
+          </div>
+        </section>
+        <section id="details">
+          <div class="row">
+            <h2 data-i="sat">卫星详情</h2>
+            <button id="focus" data-i="focus">定位</button>
+          </div>
+          <div class="row featured">
+            <strong id="current"></strong
+            ><span
+              ><button id="prev" data-i="prev" aria-label="上一颗"></button
+              ><button id="next" data-i="next" aria-label="下一颗"></button
+            ></span>
+          </div>
+          <div class="coords">
+            <div>纬度<b id="lat"></b></div>
+            <div>经度<b id="lon"></b></div>
+            <div>轨道高度<b id="alt"></b></div>
+            <div>轨道倾角<b id="inc"></b></div>
+          </div>
+          <div class="row cap"><span>星下点纬度</span><span id="cycle"></span></div>
+          <svg id="chart" viewBox="0 0 300 78" role="img" aria-label="单个周期内的纬度变化">
+            <defs>
+              <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#51e5cc" stop-opacity=".28" />
+                <stop offset="1" stop-color="#51e5cc" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path stroke="#314050" fill="none" stroke-dasharray="3 4" d="M3 39H297 M3 7H297 M3 71H297" />
+            <path id="under" fill="url(#fill)" />
+            <path id="curve" stroke="#54e7d0" fill="none" stroke-width="1.65" />
+            <path id="guide" stroke="#ffb260" stroke-dasharray="3 3" />
+            <circle id="cursor" r="4" fill="#ffb260" stroke="#151e29" stroke-width="2" />
+          </svg>
+        </section>
+        <section id="routes">
+          <div class="row">
+            <h2 data-i="path">星间路由</h2>
+            <small>最短距离 · 传播时延</small>
+          </div>
+          <label>目标卫星<select id="target" aria-label="目标卫星"></select></label>
+          <div id="pathSummary"></div>
+          <div id="pathList"></div>
+        </section>
+        <footer>
+          <span>合成数据 · 只读</span
+          ><a
+            href="https://github.com/chenjie1026/chenjie1026.github.io/tree/main/leo"
+            target="_blank"
+            rel="noopener"
+            data-i="code"
+            >源代码</a
+          >
+        </footer>
+      </aside>
+    </main>
+    <dialog id="help">
+      <div class="row">
+        <h2>关于公开版</h2>
+        <button id="close" data-i="close" aria-label="关闭"></button>
+      </div>
+      <p>
+        本页使用 LEO
+        卫星星座管理平台的合成轨道模型。所有计算都在你的浏览器中完成，选择配置或调整时间只影响当前页面。本站不连接管理后台，不接收在轨遥测。
+      </p>
+      <h3>如何操作</h3>
+      <p>
+        拖动地球可旋转视角，滚轮或双指可缩放。点击卫星或通过列表选择起点，再选目标卫星查看最短路径。按空格可暂停或播放，时间轴末端会从零开始重播。
+      </p>
+      <h3>模型与单位</h3>
+      <p>
+        圆轨道加入 J₂ 升交点漂移，地球半径为 6,371
+        km。沿用合成模式的固定地球近似，未计入地球自转。三维视图中的星体标记为方便选择已放大。二维地图按经纬度绘制。
+      </p>
+      <p>
+        两星距离小于 4,500 km 且连线无遮挡时建立链路，Dijkstra
+        算法按距离选路。时延仅含光速传播，不含排队、处理和重传。结果不能用于实星跟踪或指令控制。
+      </p>
+      <p class="source">
+        地球影像来自 NASA Blue Marble。基于
+        <a href="https://gitee.com/zd_g/leo" target="_blank" rel="noopener">LEO</a> 修改，遵循
+        <a href="./AGPL-3.0.txt">AGPL-3.0</a>。<a
+          href="https://github.com/chenjie1026/chenjie1026.github.io/tree/main/leo"
+          target="_blank"
+          rel="noopener"
+          >查看对应源代码</a
+        >
+      </p>
+    </dialog>
+    <noscript>请启用 JavaScript 运行公开星座仿真。</noscript>
+  </body>
+</html>
